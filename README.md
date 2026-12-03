@@ -5,7 +5,7 @@
 [![javascript](https://img.shields.io/badge/javascript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
 [![node.js](https://img.shields.io/badge/node.js-v22.22%20~%20v24%20LTS-339933?logo=Node.js&logoColor=white)](https://nodejs.org/)
 [![npm](https://img.shields.io/badge/npm-v10%2B-CB3837?logo=npm&logoColor=white)](https://www.npmjs.com/)
-[![vite](https://img.shields.io/badge/vite-8.3.5-646CFF?logo=vite&logoColor=white)](https://vite.dev/)  
+[![vite](https://img.shields.io/badge/vite-8.3.8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)  
 ![workflow](https://github.com/eGovFramework/egovframe-template-simple-react/actions/workflows/node.js.yml/badge.svg)
 
 ※ 본 프로젝트는 기존 JSP 뷰 방식에서 벗어나 BackEnd와 FrontEnd를 분리하기 위한 예시 파일로 참고만 하시길 바랍니다.
