@@ -19,12 +19,12 @@ function renderWithAuth(initialPath, { user = null, roles = [] } = {}) {
             })
           );
         }
-        return Promise.resolve(mockJsonResponse({ resultCode: 401 }));
+        return Promise.resolve(mockJsonResponse(undefined, { status: 401 }));
       }
       return Promise.resolve(
         mockJsonResponse({
-          resultCode: 0,
-          result: { notiList: [], galList: [], resultList: [] },
+          resultCode: 200,
+          result: { notiList: [], galList: [], resultList: [], mberManageVO: user },
         })
       );
     })
@@ -40,18 +40,14 @@ function renderWithAuth(initialPath, { user = null, roles = [] } = {}) {
 }
 
 describe("RootRoutes 라우트 접근 가드", () => {
-  const originalLocation = window.location;
-
   beforeEach(() => {
-    delete window.location;
-    window.location = { href: "" };
+    vi.stubGlobal("location", { href: "" });
     vi.spyOn(window, "alert").mockImplementation(() => {});
     sessionStorage.clear();
   });
 
   afterEach(() => {
     cleanup();
-    window.location = originalLocation;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -90,12 +86,12 @@ describe("RootRoutes 라우트 접근 가드", () => {
     });
   });
 
-  it("ROLE_ADMIN 권한이 없는 일반 사용자도 /mypage 접근은 허용된다", async () => {
-    renderWithAuth("/mypage", {
+  it("일반 사용자는 마이페이지의 회원 수정 화면을 열 수 있다", async () => {
+    renderWithAuth(URL.MYPAGE_MODIFY, {
       user: { id: "user1", name: "일반사용자" },
       roles: ["ROLE_USER"],
     });
-    expect(await screen.findAllByAltText("표준프레임워크포털 eGovFrame 심플홈페이지")).toHaveLength(2);
+    expect(await screen.findByRole("heading", { name: "회원 수정" })).toBeInTheDocument();
     expect(window.alert).not.toHaveBeenCalled();
     expect(window.location.href).toBe("");
   });
@@ -105,7 +101,7 @@ describe("RootRoutes 라우트 접근 가드", () => {
       user: { id: "admin", name: "관리자" },
       roles: ["ROLE_ADMIN"],
     });
-    expect(await screen.findAllByAltText("표준프레임워크포털 eGovFrame 심플홈페이지")).toHaveLength(2);
+    expect(await screen.findByRole("heading", { name: "일정관리" })).toBeInTheDocument();
     expect(window.alert).not.toHaveBeenCalled();
     expect(window.location.href).toBe("");
   });

@@ -13,17 +13,15 @@ describe("requestFetch 인증 오류 처리", () => {
 
   beforeEach(() => {
     alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
-    // jsdom 은 실제 이동을 구현하지 않는다 — 대입만 받아 두고 넘어간다.
-    delete window.location;
-    window.location = { href: "" };
-    global.fetch = vi.fn(() =>
-      Promise.resolve(mockJsonResponse({ resultCode: CODE.RCV_ERROR_AUTH }))
-    );
+    vi.stubGlobal("location", { href: "" });
+    vi.stubGlobal("fetch", vi.fn(async () => mockJsonResponse({ resultCode: CODE.RCV_ERROR_AUTH })));
   });
 
   afterEach(() => {
-    alertSpy.mockRestore();
+    window.dispatchEvent(new Event("pageshow"));
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    sessionStorage.clear();
   });
 
   it("인증 오류면 화면 핸들러를 부르지 않는다", async () => {
@@ -88,19 +86,18 @@ describe("getQueryString", () => {
 
 /** HTTP 상태는 업무 resultCode와 별도로 판단한다. */
 describe("requestFetch HTTP 응답 처리", () => {
-  const originalLocation = window.location;
   let alertSpy;
 
   beforeEach(() => {
     sessionStorage.clear();
     sessionStorage.setItem("loginUser", JSON.stringify({ id: "demo-user" }));
     alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
-    delete window.location;
-    window.location = { href: "/protected" };
+    vi.stubGlobal("location", { href: "/protected" });
   });
 
   afterEach(() => {
-    window.location = originalLocation;
+    window.dispatchEvent(new Event("pageshow"));
+    sessionStorage.clear();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -116,10 +113,7 @@ describe("requestFetch HTTP 응답 처리", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
-        mockJsonResponse(typeof body === "object" ? body : undefined, {
-          ok: status === 200,
-          status,
-        })
+        typeof body === "string" ? new Response(body, { status }) : mockJsonResponse(body, { status })
       )
     );
     const handler = vi.fn();
@@ -134,6 +128,22 @@ describe("requestFetch HTTP 응답 처리", () => {
     expect(errorHandler).not.toHaveBeenCalled();
   });
 
+  it("동시 만료는 한 번만 알리고 페이지 복원 후에는 다시 안내한다", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 401 })));
+    const handler = vi.fn();
+    const errorHandler = vi.fn();
+    const load = () => requestFetch("/bbsMaster", { method: "GET" }, handler, errorHandler);
+    await Promise.all([load(), load()]);
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+    expect(window.location.href).toBe("/login");
+    expect(handler).not.toHaveBeenCalled();
+    expect(errorHandler).not.toHaveBeenCalled();
+
+    window.dispatchEvent(new Event("pageshow"));
+    await load();
+    expect(alertSpy).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     [403, { resultCode: 403, resultMessage: "권한이 없습니다." }, "권한이 없습니다."],
     [500, { resultMessage: "서버 오류" }, "서버 오류"],
@@ -144,7 +154,7 @@ describe("requestFetch HTTP 응답 처리", () => {
   ])("HTTP %s 오류는 로그아웃 없이 오류 콜백에 전달한다", async (status, body, message) => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(mockJsonResponse(body, { ok: false, status }))
+      vi.fn().mockResolvedValue(mockJsonResponse(body, { status }))
     );
     const handler = vi.fn();
     const errorHandler = vi.fn();
@@ -161,7 +171,7 @@ describe("requestFetch HTTP 응답 처리", () => {
   it("인증 조회는 401을 오류 콜백으로 받아 반복 이동을 피한다", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(mockJsonResponse(undefined, { ok: false, status: 401 }))
+      vi.fn().mockResolvedValue(mockJsonResponse(undefined, { status: 401 }))
     );
     const handler = vi.fn();
     const errorHandler = vi.fn();

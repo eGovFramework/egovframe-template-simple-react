@@ -12,16 +12,13 @@ function Consumer() {
 }
 
 describe("AuthProvider 인증 상태 관리", () => {
-  const originalLocation = window.location;
   beforeEach(() => {
-    delete window.location;
-    window.location = { href: "/login" };
+    vi.stubGlobal("location", { href: "/login" });
     vi.spyOn(window, "alert").mockImplementation(() => {});
     sessionStorage.clear();
   });
   afterEach(() => {
     cleanup();
-    window.location = originalLocation;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -42,10 +39,11 @@ describe("AuthProvider 인증 상태 관리", () => {
 
   it.each([
     [200, { resultCode: "401", resultMessage: "not authenticated" }],
+    [200, { resultCode: 403 }],
     [401, { resultCode: "401", resultMessage: "invalid or expired token" }],
     [401, undefined],
   ])("HTTP %s 익명 응답에서도 로딩을 마치고 로그인 화면에 머문다", async (status, body) => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mockJsonResponse(body, { ok: status === 200, status })));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mockJsonResponse(body, { status })));
     render(<AuthProvider><Consumer /></AuthProvider>);
     expect(await screen.findByText("anonymous")).toBeInTheDocument();
     expect(window.location.href).toBe("/login");
@@ -57,7 +55,7 @@ describe("AuthProvider 인증 상태 관리", () => {
       .mockResolvedValueOnce(
         mockJsonResponse({ resultCode: 200, resultVO: { id: "demo-user", name: "Demo", roles: ["ROLE_ADMIN"] } })
       )
-      .mockResolvedValue(mockJsonResponse({ resultCode: "401" }, { ok: false, status: 401 }));
+      .mockResolvedValue(mockJsonResponse({ resultCode: "401" }, { status: 401 }));
     vi.stubGlobal("fetch", fetchSpy);
     render(<AuthProvider><Consumer /></AuthProvider>);
     expect(await screen.findByText("Demo:ROLE_ADMIN")).toBeInTheDocument();
