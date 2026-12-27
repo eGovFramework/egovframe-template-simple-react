@@ -264,39 +264,39 @@ function EgovDownloadList() {
               <div className="paging">
                 <ul>
                   <li className="btn">
-                    <button type="button" className="first">
+                    <button to="#" className="first">
                       처음
                     </button>
                   </li>
                   <li className="btn">
-                    <button type="button" className="prev">
+                    <button to="#" className="prev">
                       이전
                     </button>
                   </li>
                   <li>
-                    <button type="button" className="cur">
+                    <button to="#" className="cur">
                       1
                     </button>
                   </li>
                   <li>
-                    <button type="button">2</button>
+                    <button to="#">2</button>
                   </li>
                   <li>
-                    <button type="button">3</button>
+                    <button to="#">3</button>
                   </li>
                   <li>
-                    <button type="button">4</button>
+                    <button to="#">4</button>
                   </li>
                   <li>
-                    <button type="button">5</button>
+                    <button to="#">5</button>
                   </li>
                   <li className="btn">
-                    <button type="button" className="next">
+                    <button to="#" className="next">
                       다음
                     </button>
                   </li>
                   <li className="btn">
-                    <button type="button" className="last">
+                    <button to="#" className="last">
                       마지막
                     </button>
                   </li>

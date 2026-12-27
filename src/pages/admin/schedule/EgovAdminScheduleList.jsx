@@ -151,12 +151,13 @@ function EgovAdminScheduleList() {
         : (searchCondition.month + 1).toString());
 
     let mutCalendarTagList = [];
+    let keyIdx = 0;
 
     //draw Calendar
-    monthArr.forEach((week, weekIdx) => {
+    monthArr.forEach((week) => {
       mutCalendarTagList.push(
-        <tr key={`week-${mutsUseYearMonth}-${weekIdx}`}>
-          {week.map((day, dayIdx) => {
+        <tr key={keyIdx++}>
+          {week.map((day) => {
             if (day !== 0) {
               //당월 일별 구현
               let sDate =
@@ -167,11 +168,12 @@ function EgovAdminScheduleList() {
               if (scheduleList.length > 0) {
                 //일정 있는 경우
                 return (
-                  <td key={`day-${mutsUseYearMonth}${sDate}`}>
+                  <td key={keyIdx++}>
                     <Link
                       to={{ pathname: URL.ADMIN_SCHEDULE_CREATE }}
                       state={{ iUseDate: mutsUseYearMonth + sDate + "000000" }}
                       className="day"
+                      key={keyIdx++}
                     >
                       {day}
                     </Link>
@@ -195,7 +197,7 @@ function EgovAdminScheduleList() {
                       innerConsole("schedule.schdulId ", schedule.schdulId);
                       if (iUseDate >= iBeginDate && iUseDate <= iEndDate) {
                         return (
-                          <React.Fragment key={schedule.schdulId}>
+                          <React.Fragment key={keyIdx++}>
                             <Link
                               to={{ pathname: URL.ADMIN_SCHEDULE_DETAIL }}
                               state={{ schdulId: schedule.schdulId, searchCondition }}
@@ -205,19 +207,19 @@ function EgovAdminScheduleList() {
                             <br />
                           </React.Fragment>
                         );
-                      }
-                      return null;
+                      } else return null;
                     })}
                   </td>
                 );
               } else {
                 //일정 없는 경우
                 return (
-                  <td key={`day-${mutsUseYearMonth}${sDate}`}>
+                  <td key={keyIdx++}>
                     <Link
                       to={{ pathname: URL.ADMIN_SCHEDULE_CREATE }}
                       state={{ iUseDate: mutsUseYearMonth + sDate + "000000" }}
                       className="day"
+                      key={keyIdx++}
                     >
                       {day}
                     </Link>
@@ -227,9 +229,8 @@ function EgovAdminScheduleList() {
               }
             } else if (day === 0) {
               // 이전달/다음달 구현
-              return <td key={`empty-${weekIdx}-${dayIdx}`}></td>;
-            }
-            return null;
+              return <td key={keyIdx++}></td>;
+            } else return null;
           })}
         </tr>
       );
@@ -314,7 +315,6 @@ function EgovAdminScheduleList() {
                 </li>
                 <li className="half L">
                   <button
-                    type="button"
                     className="prev"
                     onClick={() => {
                       changeDate(CODE.DATE_YEAR, -1);
@@ -322,7 +322,6 @@ function EgovAdminScheduleList() {
                   ></button>
                   <span>{searchCondition.year}</span>
                   <button
-                    type="button"
                     className="next"
                     onClick={() => {
                       changeDate(CODE.DATE_YEAR, 1);
@@ -331,7 +330,6 @@ function EgovAdminScheduleList() {
                 </li>
                 <li className="half R">
                   <button
-                    type="button"
                     className="prev"
                     onClick={() => {
                       changeDate(CODE.DATE_MONTH, -1);
@@ -339,7 +337,6 @@ function EgovAdminScheduleList() {
                   ></button>
                   <span>{searchCondition.month + 1}</span>
                   <button
-                    type="button"
                     className="next"
                     onClick={() => {
                       changeDate(CODE.DATE_MONTH, 1);
