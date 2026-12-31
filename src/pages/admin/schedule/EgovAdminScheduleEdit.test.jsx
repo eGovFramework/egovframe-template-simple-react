@@ -68,3 +68,32 @@ describe("일정 수정 저장 URL", () => {
     }
   });
 });
+
+describe("일정 수정 요청 본문", () => {
+  it("값이 없는 일정장소와 첨부파일 ID 를 문자열 null·undefined 로 보내지 않는다", async () => {
+    vi.spyOn(window, "alert").mockImplementation(() => {});
+    const response = structuredClone(detail);
+    Object.assign(response.result.scheduleDetail, { schdulPlace: null, atchFileId: null });
+    global.fetch = vi.fn(() =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve(response) })
+    );
+    render(
+      <MemoryRouter initialEntries={[{ pathname: "/", state: { schdulId: SCHDUL_ID } }]}>
+        <EgovAdminScheduleEdit mode={CODE.MODE_MODIFY} />
+      </MemoryRouter>
+    );
+    await waitFor(() => expect(screen.getByLabelText(/일정명/)).toHaveValue("회의"));
+
+    fireEvent.click(screen.getByText("저장"));
+
+    const put = await waitFor(() => {
+      const call = global.fetch.mock.calls.find((c) => c[1]?.method === "PUT");
+      expect(call).toBeDefined();
+      return call;
+    });
+    const body = put[1].body;
+    expect(body.get("schdulNm")).toBe("회의");
+    expect(body.has("schdulPlace")).toBe(false);
+    expect(body.has("atchFileId")).toBe(false);
+  });
+});

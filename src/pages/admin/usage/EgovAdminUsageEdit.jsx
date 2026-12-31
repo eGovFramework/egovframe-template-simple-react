@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import * as EgovNet from "@/api/egovFetch";
+import { appendFormValues } from "@/utils/formData";
 import URL from "@/constants/url";
 import CODE from "@/constants/code";
 
@@ -104,9 +105,7 @@ function EgovAdminUsageEdit(props) {
     const formData = new FormData();
 
     if (modeStr === "POST") {
-      for (let key in boardDetail) {
-        formData.append(key, boardDetail[key]);
-      }
+      appendFormValues(formData, boardDetail);
 
       requestOptions = {
         method: modeStr,

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 
 import * as EgovNet from "@/api/egovFetch";
+import { appendFormValues } from "@/utils/formData";
 import URL from "@/constants/url";
 import CODE from "@/constants/code";
 
@@ -126,9 +127,7 @@ function EgovAdminScheduleEdit(props) {
   const updateSchedule = () => {
     const formData = new FormData();
 
-    for (let key in scheduleDetail) {
-      formData.append(key, scheduleDetail[key]);
-    }
+    appendFormValues(formData, scheduleDetail);
 
     if (formValidator(formData)) {
       const requestOptions = {
