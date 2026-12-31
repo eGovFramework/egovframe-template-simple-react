@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import * as EgovNet from "@/api/egovFetch";
+import { appendFormValues } from "@/utils/formData";
 import URL from "@/constants/url";
 import CODE from "@/constants/code";
 import { redirectIfNotFound } from "@/utils/notFoundRedirect";
@@ -117,9 +118,7 @@ function EgovAdminGalleryEdit(props) {
 
   const updateBoard = () => {
     const formData = new FormData();
-    for (let key in boardDetail) {
-      formData.append(key, boardDetail[key]);
-    }
+    appendFormValues(formData, boardDetail);
 
     if (bbsFormValidator(formData)) {
       const requestOptions = {

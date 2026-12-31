@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
 import * as EgovNet from "@/api/egovFetch";
+import { appendFormValues } from "@/utils/formData";
 import URL from "@/constants/url";
 import CODE from "@/constants/code";
 
@@ -187,9 +188,7 @@ function EgovAdminMemberEdit(props) {
     if (modeStr === "POST") {
       const formData = new FormData();
 
-      for (let key in memberDetail) {
-        formData.append(key, memberDetail[key]);
-      }
+      appendFormValues(formData, memberDetail);
 
       formValidator(formData).then((res) => {
         if (res) {
